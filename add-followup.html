@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Follow-up - CRM</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h1>Smart Client CRM</h1>
+      <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="add-client.html">Add Client</a>
+        <a href="add-lead.html">Add Lead</a>
+        <a href="clients.html">Clients</a>
+        <a href="leads.html">Leads</a>
+        <a href="followups.html">Follow-ups</a>
+      </nav>
+    </header>
+
+    <section class="container">
+      <h2>Add New Follow-up</h2>
+
+      <form id="followupForm" class="form">
+        <div class="form-group">
+          <label for="clientId">Client (Optional)</label>
+          <select id="clientId" name="clientId">
+            <option value="">-- Select Client --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="followupDate">Follow-up Date</label>
+          <input type="date" id="followupDate" name="followupDate" required />
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="4"></textarea>
+        </div>
+
+        <button type="submit" class="btn">Add Follow-up</button>
+      </form>
+
+      <p id="message"></p>
+    </section>
+
+    <footer class="footer">
+      <p>© 2026 Smart CRM</p>
+    </footer>
+
+    <script>
+      // Load clients for dropdown
+      async function loadClients() {
+        try {
+          const response = await fetch("http://localhost:5000/api/clients");
+          const clients = await response.json();
+
+          const select = document.getElementById("clientId");
+          clients.forEach((client) => {
+            const option = document.createElement("option");
+            option.value = client._id;
+            option.textContent = client.name;
+            select.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Error loading clients:", error);
+        }
+      }
+
+      // Handle form submit
+      document
+        .getElementById("followupForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const clientId = document.getElementById("clientId").value;
+          const followupDate = document.getElementById("followupDate").value;
+          const notes = document.getElementById("notes").value;
+
+          const followupData = {
+            followupDate,
+            notes,
+          };
+
+          if (clientId) {
+            followupData.clientId = clientId;
+          }
+
+          try {
+            const response = await fetch(
+              "http://localhost:5000/api/followups",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(followupData),
+              },
+            );
+
+            if (response.ok) {
+              document.getElementById("message").textContent =
+                "Follow-up added successfully!";
+              document.getElementById("message").style.color = "green";
+              document.getElementById("followupForm").reset();
+            } else {
+              document.getElementById("message").textContent =
+                "Error adding follow-up";
+              document.getElementById("message").style.color = "red";
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            document.getElementById("message").textContent =
+              "Error adding follow-up";
+            document.getElementById("message").style.color = "red";
+          }
+        });
+
+      loadClients();
+    </script>
+  </body>
+</html>

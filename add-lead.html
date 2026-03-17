@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Lead - CRM</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h1>Smart Client CRM</h1>
+      <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="add-client.html">Add Client</a>
+        <a href="add-lead.html">Add Lead</a>
+        <a href="add-followup.html">Add Follow-up</a>
+        <a href="clients.html">Clients</a>
+        <a href="leads.html">Leads</a>
+        <a href="followups.html">Follow-ups</a>
+      </nav>
+    </header>
+
+    <section class="container">
+      <h2>Add New Lead</h2>
+
+      <form id="leadForm" class="form">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required />
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input type="text" id="phone" name="phone" />
+        </div>
+
+        <div class="form-group">
+          <label for="clientId">Client (Optional)</label>
+          <select id="clientId" name="clientId">
+            <option value="">-- Select Client --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select id="status" name="status" required>
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Qualified">Qualified</option>
+            <option value="Won">Won</option>
+            <option value="Lost">Lost</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="source">Source</label>
+          <input type="text" id="source" name="source" required />
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="3"></textarea>
+        </div>
+
+        <button type="submit" class="btn">Add Lead</button>
+      </form>
+
+      <p id="message"></p>
+    </section>
+
+    <footer class="footer">
+      <p>© 2026 Smart CRM</p>
+    </footer>
+
+    <script>
+      async function loadClients() {
+        try {
+          const response = await fetch("http://localhost:5000/api/clients");
+          const clients = await response.json();
+
+          const select = document.getElementById("clientId");
+          clients.forEach((client) => {
+            const option = document.createElement("option");
+            option.value = client._id;
+            option.textContent = client.name;
+            select.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Error loading clients:", error);
+        }
+      }
+
+      document
+        .getElementById("leadForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const name = document.getElementById("name").value;
+          const email = document.getElementById("email").value;
+          const phone = document.getElementById("phone").value;
+          const clientId = document.getElementById("clientId").value;
+          const status = document.getElementById("status").value;
+          const source = document.getElementById("source").value;
+          const notes = document.getElementById("notes").value;
+
+          const leadData = {
+            name,
+            email,
+            phone,
+            status,
+            source,
+            notes,
+          };
+
+          if (clientId) {
+            leadData.clientId = clientId;
+          }
+
+          try {
+            const response = await fetch("http://localhost:5000/api/leads", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(leadData),
+            });
+
+            if (response.ok) {
+              document.getElementById("message").textContent =
+                "Lead added successfully!";
+              document.getElementById("message").style.color = "green";
+              document.getElementById("leadForm").reset();
+            } else {
+              document.getElementById("message").textContent =
+                "Error adding lead";
+              document.getElementById("message").style.color = "red";
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            document.getElementById("message").textContent =
+              "Error adding lead";
+            document.getElementById("message").style.color = "red";
+          }
+        });
+
+      loadClients();
+    </script>
+  </body>
+</html>

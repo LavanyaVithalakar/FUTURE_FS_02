@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRM Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h1>Smart Client CRM</h1>
+      <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="add-client.html">Add Client</a>
+        <a href="add-followup.html">Add Follow-up</a>
+        <a href="add-lead.html">Add Lead</a>
+        <a href="clients.html">Clients</a>
+        <a href="leads.html">Leads</a>
+        <a href="followups.html">Follow-ups</a>
+      </nav>
+    </header>
+
+    <section class="container">
+      <h2>Dashboard Overview</h2>
+
+      <h3>Overview</h3>
+      <div class="cards">
+        <div class="card">
+          <h3>Total Clients</h3>
+          <p id="totalClients">Loading...</p>
+        </div>
+
+        <div class="card">
+          <h3>Total Leads</h3>
+          <p id="totalLeads">Loading...</p>
+        </div>
+
+        <div class="card">
+          <h3>Today's Followups</h3>
+          <p id="todayFollowups">Loading...</p>
+        </div>
+      </div>
+
+      <h3>Lead Analytics</h3>
+      <div class="cards">
+        <div class="card">
+          <h3>New Leads</h3>
+          <p id="newLeads">Loading...</p>
+        </div>
+
+        <div class="card">
+          <h3>Contacted</h3>
+          <p id="contactedLeads">Loading...</p>
+        </div>
+
+        <div class="card">
+          <h3>Qualified</h3>
+          <p id="qualifiedLeads">Loading...</p>
+        </div>
+
+        <div class="card">
+          <h3>Won</h3>
+          <p id="wonLeads">Loading...</p>
+        </div>
+
+        <div class="card">
+          <h3>Lost</h3>
+          <p id="lostLeads">Loading...</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>© 2026 Smart CRM</p>
+    </footer>
+
+    <script>
+      async function loadDashboard() {
+        try {
+          const response = await fetch(
+            "http://localhost:5000/api/dashboard/stats",
+          );
+          const data = await response.json();
+
+          document.getElementById("totalClients").textContent =
+            data.totalClients || 0;
+          document.getElementById("totalLeads").textContent =
+            data.totalLeads || 0;
+          document.getElementById("todayFollowups").textContent =
+            data.todayFollowups || 0;
+
+          // Load lead stats
+          if (data.leadStats) {
+            document.getElementById("newLeads").textContent =
+              data.leadStats.new || 0;
+            document.getElementById("contactedLeads").textContent =
+              data.leadStats.contacted || 0;
+            document.getElementById("qualifiedLeads").textContent =
+              data.leadStats.qualified || 0;
+            document.getElementById("wonLeads").textContent =
+              data.leadStats.won || 0;
+            document.getElementById("lostLeads").textContent =
+              data.leadStats.lost || 0;
+          }
+        } catch (error) {
+          console.error("Error loading dashboard:", error);
+          document.getElementById("totalClients").textContent = "Error";
+          document.getElementById("totalLeads").textContent = "Error";
+          document.getElementById("todayFollowups").textContent = "Error";
+        }
+      }
+
+      loadDashboard();
+    </script>
+  </body>
+</html>

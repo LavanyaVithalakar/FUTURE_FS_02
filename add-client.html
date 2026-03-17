@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Client</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h1>Smart Client CRM</h1>
+      <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="add-client.html">Add Client</a>
+        <a href="add-followup.html">Add Follow-up</a>
+        <a href="clients.html">Clients</a>
+        <a href="leads.html">Leads</a>
+        <a href="followups.html">Follow-ups</a>
+      </nav>
+    </header>
+
+    <section class="form-container">
+      <form id="clientForm">
+        <label>Name</label>
+        <input type="text" id="name" placeholder="Enter client name" required />
+
+        <label>Email</label>
+        <input type="email" id="email" placeholder="Enter email" required />
+
+        <label>Phone</label>
+        <input type="text" id="phone" placeholder="Enter phone" />
+
+        <label>Company</label>
+        <input type="text" id="company" placeholder="Enter company" />
+
+        <button type="submit">Add Client</button>
+      </form>
+      <p id="message"></p>
+
+      <a class="back-link" href="index.html">⬅ Back to Dashboard</a>
+    </section>
+
+    <script>
+      document
+        .getElementById("clientForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const clientData = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            phone: document.getElementById("phone").value,
+            company: document.getElementById("company").value,
+          };
+
+          try {
+            const response = await fetch("http://localhost:5000/api/clients", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(clientData),
+            });
+
+            if (response.ok) {
+              document.getElementById("message").textContent =
+                "Client added successfully!";
+              document.getElementById("message").style.color = "green";
+              document.getElementById("clientForm").reset();
+              setTimeout(() => (window.location.href = "clients.html"), 1500);
+            } else {
+              document.getElementById("message").textContent =
+                "Failed to add client";
+              document.getElementById("message").style.color = "red";
+            }
+          } catch (error) {
+            document.getElementById("message").textContent =
+              "Error: " + error.message;
+            document.getElementById("message").style.color = "red";
+          }
+        });
+    </script>
+
+    <footer class="footer">
+      <p>© 2026 Smart CRM</p>
+    </footer>
+  </body>
+</html>

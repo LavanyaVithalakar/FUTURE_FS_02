@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clients</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h1>Smart Client CRM</h1>
+      <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="add-client.html">Add Client</a>
+        <a href="add-followup.html">Add Follow-up</a>
+        <a href="clients.html">Clients</a>
+        <a href="leads.html">Leads</a>
+        <a href="followups.html">Follow-ups</a>
+      </nav>
+    </header>
+
+    <section class="table-container">
+      <input
+        class="search-box"
+        type="text"
+        id="searchInput"
+        placeholder="Search clients..."
+      />
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Company</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="clientsTableBody"></tbody>
+      </table>
+
+      <a class="back-link" href="index.html">⬅ Back</a>
+    </section>
+
+    <div id="editModal" class="modal" style="display: none">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Edit Client</h2>
+        <form id="editForm">
+          <input type="hidden" id="editId" />
+          <label>Name</label>
+          <input type="text" id="editName" required />
+          <label>Email</label>
+          <input type="email" id="editEmail" required />
+          <label>Phone</label>
+          <input type="text" id="editPhone" />
+          <label>Company</label>
+          <input type="text" id="editCompany" />
+          <button type="submit">Update Client</button>
+        </form>
+        <p id="editMessage"></p>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p>© 2026 Smart CRM</p>
+    </footer>
+
+    <script>
+      let allClients = [];
+
+      async function loadClients() {
+        try {
+          const response = await fetch("http://localhost:5000/api/clients");
+          allClients = await response.json();
+          displayClients(allClients);
+        } catch (error) {
+          console.error("Error loading clients:", error);
+        }
+      }
+
+      function displayClients(clients) {
+        const tbody = document.getElementById("clientsTableBody");
+        tbody.innerHTML = "";
+
+        if (clients.length === 0) {
+          tbody.innerHTML = "<tr><td colspan='5'>No clients found</td></tr>";
+          return;
+        }
+
+        clients.forEach((client) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${client.name}</td>
+            <td>${client.email}</td>
+            <td>${client.phone || ""}</td>
+            <td>${client.company || ""}</td>
+            <td>
+              <button class="edit" onclick="openEditModal('${client._id}', '${client.name}', '${client.email}', '${client.phone || ""}', '${client.company || ""}')">Edit</button>
+              <button class="delete" onclick="deleteClient('${client._id}')">Delete</button>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", async (e) => {
+          const searchTerm = e.target.value;
+          const params = new URLSearchParams();
+          if (searchTerm) params.append("search", searchTerm);
+          try {
+            const response = await fetch(
+              `http://localhost:5000/api/clients?${params}`,
+            );
+            const clients = await response.json();
+            allClients = clients;
+            displayClients(clients);
+          } catch (error) {
+            console.error("Search error:", error);
+          }
+        });
+
+      async function deleteClient(id) {
+        if (!confirm("Are you sure you want to delete this client?")) return;
+
+        try {
+          const response = await fetch(
+            `http://localhost:5000/api/clients/${id}`,
+            {
+              method: "DELETE",
+            },
+          );
+
+          if (response.ok) {
+            alert("Client deleted successfully!");
+            loadClients();
+          } else {
+            alert("Failed to delete client");
+          }
+        } catch (error) {
+          alert("Error: " + error.message);
+        }
+      }
+
+      function openEditModal(id, name, email, phone, company) {
+        document.getElementById("editId").value = id;
+        document.getElementById("editName").value = name;
+        document.getElementById("editEmail").value = email;
+        document.getElementById("editPhone").value = phone;
+        document.getElementById("editCompany").value = company;
+        document.getElementById("editModal").style.display = "block";
+      }
+
+      document.querySelector(".close").addEventListener("click", () => {
+        document.getElementById("editModal").style.display = "none";
+      });
+
+      document
+        .getElementById("editForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const id = document.getElementById("editId").value;
+          const clientData = {
+            name: document.getElementById("editName").value,
+            email: document.getElementById("editEmail").value,
+            phone: document.getElementById("editPhone").value,
+            company: document.getElementById("editCompany").value,
+          };
+
+          try {
+            const response = await fetch(
+              `http://localhost:5000/api/clients/${id}`,
+              {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(clientData),
+              },
+            );
+
+            if (response.ok) {
+              document.getElementById("editMessage").textContent =
+                "Client updated successfully!";
+              document.getElementById("editMessage").style.color = "green";
+              setTimeout(() => {
+                document.getElementById("editModal").style.display = "none";
+                loadClients();
+              }, 1500);
+            } else {
+              document.getElementById("editMessage").textContent =
+                "Failed to update client";
+              document.getElementById("editMessage").style.color = "red";
+            }
+          } catch (error) {
+            document.getElementById("editMessage").textContent =
+              "Error: " + error.message;
+            document.getElementById("editMessage").style.color = "red";
+          }
+        });
+
+      loadClients();
+    </script>
+  </body>
+</html>
