@@ -1,4 +1,5 @@
-<img width="1920" height="1080" alt="Screenshot (12)" src="https://github.com/user-attachments/assets/b5a3b6ae-4478-49be-b7cc-1231ac8b4986" />
+<img width="1920" height="836" alt="Screenshot (12)" src="https://github.com/user-attachments/assets/aa0c3c6d-5ed8-4671-850c-f6e79d41a2ff" />
+
 
 # FUTURE_FS_02
 # Mini CRM - Client Lead Management System (Complete Roadmap & Docs)
